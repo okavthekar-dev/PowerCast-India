@@ -1,0 +1,10 @@
+# PowerCast India - Production Dependencies
+# Python version: 3.12.13
+
+Flask==3.1.3
+pandas==3.0.3
+numpy==2.5.1
+scikit-learn==1.9.0
+joblib==1.5.3
+requests==2.34.2
+scipy==1.18.0

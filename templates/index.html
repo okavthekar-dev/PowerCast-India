@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PowerCast India | Electricity Demand Forecasting</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+    
+    
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- ===================================================== -->
+    <!-- HEADER -->
+    <!-- ===================================================== -->
+
+    <header class="topbar">
+
+        <div class="brand-area">
+            <div class="brand-mark">⚡</div>
+
+            <div>
+                <h1>PowerCast India</h1>
+                <p>State-wise electricity demand forecasting</p>
+            </div>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            <span>Forecast Engine Online</span>
+        </div>
+
+    </header>
+
+
+    <!-- ===================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ===================================================== -->
+
+    <main class="dashboard">
+
+        <!-- HERO -->
+        <section class="hero-section">
+
+            <div>
+                <span class="eyebrow">POWER DEMAND ANALYTICS</span>
+
+                <h2>
+                    Forecast electricity demand
+                    <span>with state-level precision.</span>
+                </h2>
+
+                <p>
+                    Select an Indian state and target date to retrieve
+                    the corresponding actual demand or direct multi-horizon forecast.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- CONTROL PANEL -->
+        <!-- ================================================= -->
+
+        <section class="control-card">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">FORECAST CONFIGURATION</span>
+                    <h3>Generate a demand forecast</h3>
+                </div>
+
+                <span class="api-badge">LIVE API</span>
+            </div>
+
+
+            <form id="forecastForm" class="forecast-form">
+
+                <div class="form-group">
+                    <label for="stateSelect">State / UT</label>
+
+                    <select id="stateSelect" required>
+                        <option value="">Loading states...</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="targetDate">Target date</label>
+
+                    <input
+                        type="date"
+                        id="targetDate"
+                        required
+                    >
+                </div>
+
+
+                <button
+                    type="submit"
+                    id="forecastButton"
+                    class="forecast-button"
+                >
+                    <span class="button-text">Generate Forecast</span>
+                    <span class="button-loader" hidden></span>
+                </button>
+
+            </form>
+
+
+            <div id="alertBox" class="alert-box hidden"></div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- KPI CARDS -->
+        <!-- ================================================= -->
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card primary">
+
+                <div class="kpi-top">
+                    <span id="valueLabel">FORECAST DEMAND</span>
+                    <span class="kpi-icon">⚡</span>
+                </div>
+
+                <div id="demandValue" class="kpi-value">
+                    —
+                </div>
+
+                <div id="demandSubtext" class="kpi-subtext">
+                    MW
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>FORECAST HORIZON</span>
+                    <span class="kpi-icon">◷</span>
+                </div>
+
+                <div id="horizonValue" class="kpi-value">
+                    —
+                </div>
+
+                <div id="horizonSubtext" class="kpi-subtext">
+                    days
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>MODEL</span>
+                    <span class="kpi-icon">◈</span>
+                </div>
+
+                <div id="modelValue" class="kpi-value compact">
+                    —
+                </div>
+
+                <div id="modelSubtext" class="kpi-subtext">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>LATEST ACTUAL</span>
+                    <span class="kpi-icon">◉</span>
+                </div>
+
+                <div id="latestActualValue" class="kpi-value">
+                    —
+                </div>
+
+                <div id="latestActualDate" class="kpi-subtext">
+                    —
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- TARGET INFORMATION -->
+        <!-- ================================================= -->
+
+        <section class="info-strip">
+
+            <div class="info-item">
+                <span class="info-label">STATE</span>
+                <strong id="infoState">—</strong>
+            </div>
+
+            <div class="info-divider"></div>
+
+            <div class="info-item">
+                <span class="info-label">TARGET DATE</span>
+                <strong id="infoTargetDate">—</strong>
+            </div>
+
+            <div class="info-divider"></div>
+
+            <div class="info-item">
+                <span class="info-label">METHOD</span>
+                <strong id="infoMethod">—</strong>
+            </div>
+
+            <div class="info-divider"></div>
+
+            <div class="info-item">
+                <span class="info-label">FEATURE SET</span>
+                <strong id="infoFeatures">—</strong>
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- CHARTS -->
+        <!-- ================================================= -->
+
+        <section class="charts-grid">
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <span class="section-kicker">HISTORICAL DEMAND</span>
+                        <h3>Recent electricity demand</h3>
+                    </div>
+
+                    <span class="panel-meta">Last 90 observations</span>
+
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="historyChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <span class="section-kicker">FORECAST POSITION</span>
+                        <h3>Target against recent demand</h3>
+                    </div>
+
+                    <span class="panel-meta">Actual → Target</span>
+
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- HISTORY TABLE -->
+        <!-- ================================================= -->
+
+        <section class="panel history-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <span class="section-kicker">OBSERVATION LOG</span>
+                    <h3>Recent actual demand</h3>
+                </div>
+
+                <span class="panel-meta">MW</span>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Demand (MW)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTableBody">
+
+                        <tr>
+                            <td colspan="2" class="empty-state">
+                                Select a state to load historical demand.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- METHODOLOGY NOTE -->
+        <!-- ================================================= -->
+
+        <section class="methodology-card">
+
+            <div class="methodology-icon">i</div>
+
+            <div>
+                <h3>How the forecast is selected</h3>
+
+                <p>
+                    The system first determines whether the requested date has
+                    an observed actual value. For a future date, it calculates
+                    the forecast horizon from the latest available actual and
+                    selects the state-specific production model assigned to that
+                    horizon.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ===================================================== -->
+    <!-- FOOTER -->
+    <!-- ===================================================== -->
+
+    <footer class="footer">
+
+        <span>PowerCast India</span>
+        <span>State-wise Electricity Demand Forecasting System</span>
+
+    </footer>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>
